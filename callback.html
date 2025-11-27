@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spotify Authentication - VS Code Widget</title>
+    <title>Spotify Authorization - VS Code Widget</title>
     <style>
         * {
             margin: 0;
@@ -12,7 +12,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #1db954 0%, #191414 100%);
             min-height: 100vh;
             display: flex;
@@ -25,216 +25,200 @@
             background: white;
             border-radius: 12px;
             padding: 40px;
-            max-width: 600px;
+            max-width: 500px;
             width: 100%;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-        }
-
-        .logo {
             text-align: center;
-            margin-bottom: 30px;
         }
 
-        .logo svg {
-            width: 60px;
-            height: 60px;
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #1db954;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-icon svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
         }
 
         h1 {
             color: #191414;
-            text-align: center;
             margin-bottom: 10px;
             font-size: 28px;
         }
 
-        .subtitle {
+        p {
             color: #666;
-            text-align: center;
             margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .code-display {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            color: #191414;
             font-size: 14px;
         }
 
-        .status {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            text-align: center;
+        .button {
+            background: #1db954;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+            margin: 10px;
         }
 
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+        .button:hover {
+            background: #1ed760;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(29, 185, 84, 0.3);
         }
 
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+        .button.secondary {
+            background: #fff;
+            color: #1db954;
+            border: 2px solid #1db954;
         }
 
-        .code-container {
+        .button.secondary:hover {
+            background: #f0f0f0;
+        }
+
+        .error {
+            color: #e22134;
+            margin-top: 20px;
+        }
+
+        .loading {
             display: none;
             margin-top: 20px;
         }
 
-        .code-box {
-            background: #f5f5f5;
-            border: 2px solid #1db954;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 15px;
+        .loading.active {
+            display: block;
         }
 
-        .code-label {
-            color: #666;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            margin-bottom: 10px;
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
-        .code-value {
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 12px;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            word-break: break-all;
-            color: #191414;
-            user-select: all;
-        }
-
-        .copy-btn {
-            background: #1db954;
-            color: white;
-            border: none;
-            border-radius: 24px;
-            padding: 12px 30px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: background 0.2s;
-        }
-
-        .copy-btn:hover {
-            background: #1ed760;
-        }
-
-        .copy-btn:active {
-            background: #1aa34a;
-        }
-
-        .copy-btn.copied {
-            background: #4caf50;
-        }
-
-        .instructions {
-            background: #f0f0f0;
-            border-left: 4px solid #1db954;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
-
-        .instructions ol {
-            margin-left: 20px;
-            color: #333;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .instructions li {
-            margin-bottom: 8px;
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1db954;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="logo">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path fill="#1db954" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+        <div class="success-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
             </svg>
         </div>
-
-        <h1>Spotify Authentication</h1>
-        <p class="subtitle">VS Code Spotify Widget</p>
-
-        <div id="status" class="status" style="display: none;"></div>
-
-        <div id="codeContainer" class="code-container">
-            <div class="code-box">
-                <div class="code-label">Authorization Code</div>
-                <div id="codeValue" class="code-value"></div>
-            </div>
-            <button id="copyBtn" class="copy-btn">Copy Code</button>
-
-            <div class="instructions">
-                <strong>Next Steps:</strong>
-                <ol>
-                    <li>Click "Copy Code" button above</li>
-                    <li>Return to VS Code</li>
-                    <li>Paste the code when prompted</li>
-                    <li>Enjoy your music! 🎵</li>
-                </ol>
-            </div>
+        
+        <h1>Authorization Successful!</h1>
+        <p>Your Spotify account has been authorized. Choose how you want to complete the setup:</p>
+        
+        <div id="codeDisplay" class="code-display" style="display: none;">
+            <strong>Authorization Code:</strong><br>
+            <span id="authCode"></span>
         </div>
+        
+        <div id="buttons">
+            <a href="#" id="openVSCode" class="button">
+                Open in VS Code
+            </a>
+            <button id="copyCode" class="button secondary">
+                Copy Code & Manual Setup
+            </button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #666;">Opening VS Code...</p>
+        </div>
+        
+        <p id="error" class="error" style="display: none;"></p>
     </div>
 
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const code = urlParams.get('code');
         const error = urlParams.get('error');
-        
-        const statusDiv = document.getElementById('status');
-        const codeContainer = document.getElementById('codeContainer');
-        const codeValue = document.getElementById('codeValue');
-        const copyBtn = document.getElementById('copyBtn');
+
+        const codeDisplay = document.getElementById('codeDisplay');
+        const authCodeEl = document.getElementById('authCode');
+        const openVSCodeBtn = document.getElementById('openVSCode');
+        const copyCodeBtn = document.getElementById('copyCode');
+        const errorEl = document.getElementById('error');
+        const loadingEl = document.getElementById('loading');
+        const buttonsEl = document.getElementById('buttons');
 
         if (error) {
-            statusDiv.className = 'status error';
-            statusDiv.textContent = `Authentication Error: ${error}`;
-            statusDiv.style.display = 'block';
+            errorEl.textContent = `Authorization error: ${error}`;
+            errorEl.style.display = 'block';
+            buttonsEl.style.display = 'none';
         } else if (code) {
-            statusDiv.className = 'status success';
-            statusDiv.textContent = '✓ Authentication Successful!';
-            statusDiv.style.display = 'block';
+            authCodeEl.textContent = code;
+            const vscodeUri = `vscode://alexyssh.vscode-spotify-widget/auth?code=${encodeURIComponent(code)}`;
+            openVSCodeBtn.href = vscodeUri;
+        
+            openVSCodeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                loadingEl.classList.add('active');
+                buttonsEl.style.display = 'none';
+                window.location.href = vscodeUri;
+                
+                setTimeout(function() {
+                    loadingEl.classList.remove('active');
+                    document.querySelector('h1').textContent = 'Setup Complete!';
+                    document.querySelector('p').textContent = 'You can close this window and return to VS Code.';
+                }, 3000);
+            });
             
-            codeValue.textContent = code;
-            codeContainer.style.display = 'block';
-            copyBtn.addEventListener('click', async () => {
-                try {
-                    await navigator.clipboard.writeText(code);
-                    copyBtn.textContent = '✓ Copied!';
-                    copyBtn.classList.add('copied');
+            copyCodeBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(code).then(function() {
+                    copyCodeBtn.textContent = '✓ Code Copied!';
+                    codeDisplay.style.display = 'block';
                     
-                    setTimeout(() => {
-                        copyBtn.textContent = 'Copy Code';
-                        copyBtn.classList.remove('copied');
+                    setTimeout(function() {
+                        copyCodeBtn.textContent = 'Copy Code & Manual Setup';
                     }, 2000);
-                } catch (err) {
-                    const textArea = document.createElement('textarea');
-                    textArea.value = code;
-                    document.body.appendChild(textArea);
-                    textArea.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(textArea);
-                    
-                    copyBtn.textContent = '✓ Copied!';
-                    copyBtn.classList.add('copied');
-                    
-                    setTimeout(() => {
-                        copyBtn.textContent = 'Copy Code';
-                        copyBtn.classList.remove('copied');
-                    }, 2000);
-                }
+                }).catch(function(err) {
+                    errorEl.textContent = 'Failed to copy code. Please copy it manually from above.';
+                    errorEl.style.display = 'block';
+                    codeDisplay.style.display = 'block';
+                });
             });
         } else {
-            statusDiv.className = 'status error';
-            statusDiv.textContent = 'No authorization code found. Please try authenticating again.';
-            statusDiv.style.display = 'block';
+            errorEl.textContent = 'No authorization code found in URL.';
+            errorEl.style.display = 'block';
+            buttonsEl.style.display = 'none';
         }
     </script>
 </body>
